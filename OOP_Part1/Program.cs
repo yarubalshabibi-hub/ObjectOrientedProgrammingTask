@@ -4,7 +4,7 @@
     class Room
     {
         public int RoomNumber { get; set; }
-        public string RoomType { get; set; }  
+        public string RoomType { get; set; }
         public double PricePerNight { get; set; }
         public bool IsAvailable { get; set; }
 
@@ -27,10 +27,10 @@
     {
         public string GuestId { get; set; }
         public string GuestName { get; set; }
-        public string RoomNumber { get; set; }   
+        public string RoomNumber { get; set; }
         public string CheckInDate { get; set; }
         public int TotalNights { get; set; }
-        public double PricePerNight { get; set; }   
+        public double PricePerNight { get; set; }
 
         public Guest(string guestId, string guestName, string checkInDate, int totalNights)
         {
@@ -62,7 +62,7 @@
             List<Room> rooms = new List<Room>();
             List<Guest> guests = new List<Guest>();
 
-            
+
             rooms.Add(new Room(101, "Single", 25.00));
             rooms.Add(new Room(102, "Single", 30.00));
             rooms.Add(new Room(201, "Double", 55.00));
@@ -96,92 +96,162 @@
                         break;
 
                     case "2":
-
+                        RegisterGuest(guests);
                         break;
 
                     case "3":
-
+                        BookRoom(rooms, guests);
                         break;
 
                     case "4":
 
                         break;
 
-                    case "5": 
+                    case "5":
 
                         break;
 
-                    case "6": 
+                    case "6":
 
                         break;
 
-                    case "7": 
+                    case "7":
 
                         break;
 
-                    case "0": running = false; Console.WriteLine("Goodbye!");
+                    case "0":
+                        running = false; Console.WriteLine("Goodbye!");
                         break;
 
-                    default: Console.WriteLine("Invalid choice Try again");
+                    default:
+                        Console.WriteLine("Invalid choice Try again");
                         break;
+ 
+                } // switch
+                
+            } // while
+        } // main
+        static void AddNewRoom(List<Room> rooms)
+        {
+            Console.WriteLine("Add New Room: ");
 
-                }
-                static void AddNewRoom(List<Room> rooms)
+            int roomNumber;
+            while (true)
+            {
+                Console.Write("Enter room number: ");
+                if (int.TryParse(Console.ReadLine(), out roomNumber) && roomNumber > 0)
+                    break;
+                Console.WriteLine("Error: Please enter a valid positive room number.");
+            }
+
+            if (rooms.Any(r => r.RoomNumber == roomNumber))
+            {
+                Console.WriteLine("Error: Room roomNumber already exists No changes made.");
+                return;
+            }
+
+            string roomType;
+            while (true)
+            {
+                Console.Write("Enter room type (Single / Double / Suite): ");
+                roomType = Console.ReadLine().Trim().ToLower();
+                if (roomType == "single" || roomType == "double" || roomType == "suite")
                 {
-                    Console.WriteLine("Add New Room: ");
-
-                    int roomNumber;
+                    double price;
                     while (true)
                     {
-                        Console.Write("Enter room number: ");
-                        if (int.TryParse(Console.ReadLine(), out roomNumber) && roomNumber > 0) 
+                        Console.Write("Enter price per night (OMR): ");
+                        if (double.TryParse(Console.ReadLine(), out price) && price > 0)
                             break;
-                        Console.WriteLine("Error: Please enter a valid positive room number.");
+
+                        Console.WriteLine("Error: Please enter a valid positive price.");
                     }
 
-                    if (rooms.Any(r => r.RoomNumber == roomNumber))
-                    {
-                        Console.WriteLine("Error: Room roomNumber already exists No changes made.");
-                        return;
-                    }
+                    rooms.Add(new Room(roomNumber, roomType, price));
 
-                    string roomType;
-                    while (true)
-                    {
-                        Console.Write("Enter room type (Single / Double / Suite): ");
-                        roomType = Console.ReadLine().Trim().ToLower();
-                        if (roomType == "single" || roomType == "double" || roomType == "suite")
-                        {
-                            double price;
-                            while (true)
-                            {
-                                Console.Write("Enter price per night (OMR): ");
-                                if (double.TryParse(Console.ReadLine(), out price) && price > 0)
-                                    break;
-
-                                Console.WriteLine("Error: Please enter a valid positive price.");
-                            }
-
-                            rooms.Add(new Room(roomNumber, roomType, price));
-
-                            Console.WriteLine("Room added successfully!");
-                            Console.WriteLine("RoomNumber  |   roomType  |  OMR price night  |   Available");
-                            Console.WriteLine("Total rooms now: rooms Count");
-                        }
-                        else
-                        {
-                            Console.WriteLine("Error: Type must be Single, Double, or Suite");
-                        }
-                    }                  
+                    Console.WriteLine("Room added successfully!");
+                    Console.WriteLine("RoomNumber  |   roomType  |  OMR price night  |   Available");
+                    Console.WriteLine("Total rooms now: rooms Count");
+                }
+                else
+                {
+                    Console.WriteLine("Error: Type must be Single, Double, or Suite");
                 }
             }
         }
-    }
-}
+        static void RegisterGuest(List<Guest> guests)
+        {
+            Console.WriteLine("Register New Guest: ");
 
+            Console.Write("Enter guest name: ");
+            string name = Console.ReadLine().Trim();
 
+            Console.Write("Enter check in date 2025-06-15: ");
+            string checkIn = Console.ReadLine().Trim();
 
+            int nights;
+            while (true)
+            {
+                Console.Write("Enter number of nights: ");
+                if (int.TryParse(Console.ReadLine(), out nights) && nights > 0) break;
+                Console.WriteLine("Error: Nights must be a positive integer.");
+            }
 
+            string guestId = $"{(guests.Count + 1):D3}";
 
-        
+            guests.Add(new Guest(guestId, name, checkIn, nights));
 
+            Console.WriteLine("Guest registered successfully!");
+            Console.WriteLine($"ID: {guestId} | Name: {name}  Check in: {checkIn} | Nights: {nights}");
+            Console.WriteLine("Room: Not Assigned (book via menu option 3)");
+
+        }
+        static void BookRoom(List<Room> rooms, List<Guest> guests)
+        {
+            Console.WriteLine("Book a Room");
+
+            Console.Write("Enter guest ID (e.g. G001): ");
+            string guestId = Console.ReadLine().Trim().ToUpper();
+
+            Guest guest = guests.FirstOrDefault(g => g.GuestId == guestId);
+            if (guest == null)
+            {
+                Console.WriteLine("Error: Guest '{guestId}' not found.");
+                return;
+            }
+
+            int roomNumber;
+            while (true)
+            {
+                Console.Write("Enter room number to book: ");
+                if (int.TryParse(Console.ReadLine(), out roomNumber)) break;
+                Console.WriteLine("Error: Please enter a valid room number.");
+            }
+
+            Room room = rooms.FirstOrDefault(r => r.RoomNumber == roomNumber);
+            if (room == null)
+            {
+                Console.WriteLine($"Error: Room {roomNumber} not found.");
+                return;
+            }
+
+            if (!room.IsAvailable)
+            {
+                Console.WriteLine("Error: Room is already booked.");
+                return;
+            }
+
+            guest.RoomNumber = roomNumber.ToString();
+            guest.PricePerNight = room.PricePerNight;
+            room.IsAvailable = false;
+
+            Console.WriteLine(" Booking confirmed!");
+            Console.WriteLine($"Guest: {guest.GuestName}");
+            Console.WriteLine($"Room: #{room.RoomNumber} ({room.RoomType})");
+            Console.WriteLine($"Price/Night: OMR {room.PricePerNight:F2}");
+            Console.WriteLine($"Total Nights: {guest.TotalNights}");
+            Console.WriteLine($"Total Cost: OMR {guest.CalculateTotalCost():F2}");
+        }
+
+    } // class program
+} // Name space

@@ -257,7 +257,7 @@
             bool back = false;
             while (!back)
             {
-                Console.WriteLine("\n--- Search & Filter Rooms ---");
+                Console.WriteLine("--- Search & Filter Rooms ---");
                 Console.WriteLine("1. Show all available rooms");
                 Console.WriteLine("2. Filter by room type");
                 Console.WriteLine("3. Filter by max price");

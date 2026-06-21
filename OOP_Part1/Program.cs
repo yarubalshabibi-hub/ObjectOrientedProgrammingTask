@@ -104,7 +104,7 @@
                         break;
 
                     case "4":
-
+                        SearchFilterRooms(rooms);
                         break;
 
                     case "5":
@@ -126,9 +126,9 @@
                     default:
                         Console.WriteLine("Invalid choice Try again");
                         break;
- 
+
                 } // switch
-                
+
             } // while
         } // main
         static void AddNewRoom(List<Room> rooms)
@@ -252,6 +252,93 @@
             Console.WriteLine($"Total Nights: {guest.TotalNights}");
             Console.WriteLine($"Total Cost: OMR {guest.CalculateTotalCost():F2}");
         }
+        static void SearchFilterRooms(List<Room> rooms)
+        {
+            bool back = false;
+            while (!back)
+            {
+                Console.WriteLine("\n--- Search & Filter Rooms ---");
+                Console.WriteLine("1. Show all available rooms");
+                Console.WriteLine("2. Filter by room type");
+                Console.WriteLine("3. Filter by max price");
+                Console.WriteLine("4. Room price statistics");
+                Console.WriteLine("0. Back");
+                Console.Write("Choice: ");
+                string sub = Console.ReadLine();
 
-    } // class program
-} // Name space
+                switch (sub)
+                {
+                    case "1":
+                        var available = rooms
+                            .Where(r => r.IsAvailable)
+                            .OrderBy(r => r.PricePerNight)
+                            .ToList();
+
+                        Console.WriteLine($"Available Rooms ({available.Count} found):");
+                        if (available.Count == 0)
+                            Console.WriteLine("No rooms found for the selected criteria.");
+                        else
+                            available.ForEach(r => r.DisplayRoom());
+                        break;
+
+                    case "2":
+                        Console.Write("Enter room type (Single / Double / Suite): ");
+                        string type = Console.ReadLine().Trim();
+
+                        var byType = rooms
+                            .Where(r => r.RoomType.ToLower() == type.ToLower())
+                            .ToList();
+
+                        Console.WriteLine($"Rooms of type '{type}' ({byType.Count} found):");
+                        if (byType.Count == 0)
+                            Console.WriteLine("No rooms found for the selected criteria.");
+                        else
+                            byType.ForEach(r => r.DisplayRoom());
+                        break;
+
+                    case "3":
+                        double maxPrice;
+                        while (true)
+                        {
+                            Console.Write("Enter maximum price per night (OMR): ");
+                            if (double.TryParse(Console.ReadLine(), out maxPrice) && maxPrice > 0) break;
+                            Console.WriteLine("Error: Enter a valid positive price.");
+                        }
+
+                        var byPrice = rooms
+                            .Where(r => r.IsAvailable && r.PricePerNight <= maxPrice)
+                            .OrderBy(r => r.PricePerNight)
+                            .ToList();
+
+                        Console.WriteLine($"Available rooms at or below OMR {maxPrice:F2} ({byPrice.Count} found):");
+                        if (byPrice.Count == 0)
+                            Console.WriteLine("No rooms found for the selected criteria.");
+                        else
+                            byPrice.ForEach(r => r.DisplayRoom());
+                        break;
+
+                    case "4":
+                        int totalRooms = rooms.Count();
+                        int availableCount = rooms.Count(r => r.IsAvailable);
+                        double avgPrice = rooms.Average(r => r.PricePerNight);
+                        double minPrice = rooms.Min(r => r.PricePerNight);
+                        double maxPriceStat = rooms.Max(r => r.PricePerNight);
+
+                        Console.WriteLine("Room Price Statistics!");
+                        Console.WriteLine($"Total Rooms: {totalRooms}");
+                        Console.WriteLine($"Available Rooms: {availableCount}");
+                        Console.WriteLine($"Average Price: OMR {avgPrice:F2}");
+                        Console.WriteLine($"Cheapest Room: OMR {minPrice:F2}");
+                        Console.WriteLine($"Most Expensive: OMR {maxPriceStat:F2}");
+                        break;
+
+                    case "0": back = true; break;
+                    default:
+                        Console.WriteLine("Invalid choice.");
+                        break;
+
+                }
+            } 
+        } 
+    }
+}
